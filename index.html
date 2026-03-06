@@ -205,6 +205,11 @@ html, body {
   font-size: clamp(13px, 3.2vw, 16px);
   color: var(--text-sub);
   font-style: italic;
+  opacity: 0;
+  transition: opacity 0.5s ease;
+}
+.situation-hint.visible {
+  opacity: 1;
 }
 .question-prompt {
   font-size: clamp(15px, 3.8vw, 20px);
@@ -472,17 +477,20 @@ html, body {
 <div id="title-screen" class="screen active">
   <div class="title-icon">🔄</div>
   <div class="title-main">英語フレーズ<br>逆引きクイズ</div>
-  <div class="title-sub">日本語のシチュエーションから<br>ピッタリの英語フレーズを当てよう！<br>速く答えるほど高得点🔥</div>
+  <div class="title-sub">日本語のシチュエーションから<br>ピッタリの英語フレーズを当てよう！<br>速く答えるほ㙩竘得点🔥</div>
   <div style="font-size:clamp(14px,3.5vw,16px); font-weight:700; color:var(--text-sub);">難易度を選んでね</div>
   <div class="difficulty-selector">
     <button class="diff-btn" data-diff="easy" onclick="selectDifficulty('easy')">
-      🌱 初級<span class="diff-label">基本フレージ</span>
+      🌱 初級<span class="diff-label">基本フレーズ</span>
     </button>
     <button class="diff-btn selected" data-diff="medium" onclick="selectDifficulty('medium')">
       🔥 中級<span class="diff-label">日常表現</span>
     </button>
     <button class="diff-btn" data-diff="hard" onclick="selectDifficulty('hard')">
       💀 上級<span class="diff-label">ネイティブ表現</span>
+    </button>
+    <button class="diff-btn" data-diff="travel" onclick="selectDifficulty('travel')">
+      ✈️ 旅行<span class="diff-label">海外旅行編</span>
     </button>
   </div>
   <button class="start-btn" onclick="startGame()">スタート！</button>
@@ -546,6 +554,7 @@ html, body {
     <button class="rank-tab" onclick="switchRankTab('easy')" id="tab-easy">🌱 初級</button>
     <button class="rank-tab" onclick="switchRankTab('medium')" id="tab-medium">🔥 中級</button>
     <button class="rank-tab" onclick="switchRankTab('hard')" id="tab-hard">💀 上級</button>
+    <button class="rank-tab" onclick="switchRankTab('travel')" id="tab-travel">✈️ 旅行</button>
   </div>
   <div class="ranking-list" id="ranking-list"></div>
   <button class="back-btn" onclick="showScreen('title-screen')">← 戻る</button>
@@ -559,24 +568,24 @@ html, body {
 //   - Wrong choices are other phrases from the same difficulty
 const QUESTIONS = {
 easy: [
-  { phrase: "Thank you", hint: "感謝を伝える基本表現", situation: "及達がプレゼントをくれた時" },
+  { phrase: "Thank you", hint: "感謝を伝える基本表現", situation: "友達がプレゼントをくれた時" },
   { phrase: "Excuse me", hint: "注意を引く・許可を求める", situation: "混んだ電車で降りたい時" },
   { phrase: "No problem", hint: "問題ないよ、大丈夫", situation: "お礼を言われて「気にしないで」と返す時" },
-  { phrase: "I'm sorry", hint: "謝罪・残念な気持ち", situation: "紀束の時間に遅刻してしまった時" },
-  { phrase: "Good luck", hint: "幸運を神る", situation: "明日テストがある友達を励ます時" },
+  { phrase: "I'm sorry", hint: "謜罪・残念な気持ち", situation: "約束の時間に遅刻してしまった時" },
+  { phrase: "Good luck", hint: "幸運を祈る", situation: "明日テストがある友達を励ます時" },
   { phrase: "That's great!", hint: "いいね！素晴らしい！", situation: "友達が試験に合格したと聞いた時" },
   { phrase: "Take care", hint: "気をつけてね", situation: "友達と別れる時に声をかける" },
   { phrase: "Never mind", hint: "気にしないで", situation: "相手が聞き返してきたけど大したことじゃない時" },
   { phrase: "Sounds good", hint: "いいね、それで行こう", situation: "ランチにカレーを提案されて賛成する時" },
   { phrase: "I'm fine", hint: "大丈夫、元気です", situation: "「調子どう？」と聞かれて答える時" },
-  { phrase: "See you later", hint: "またね", situation: "学校帰りに及達と別れる時" },
+  { phrase: "See you later", hint: "またね", situation: "学校帰りに友達と別れる時" },
   { phrase: "You're welcome", hint: "どういたしまして", situation: "お礼を言われた時に返す" },
   { phrase: "Go ahead", hint: "どうぞ", situation: "エレベーターで相手を先に通す時" },
   { phrase: "Let me see", hint: "えーっと、見せて", situation: "メニューを見て何を頼むか考える時" },
   { phrase: "Just a moment", hint: "ちょっと待ってね", situation: "電話で保留にする時" },
 ],
 medium: [
-  { phrase: "break the ice", hint: "ぎこちない雰团気を和らげる", situation: "初対面のパーティーで場を和ませたい時" },
+  { phrase: "break the ice", hint: "ぎこちない雰囲気を和らげる", situation: "初対面のパーティーで場を和ませたい時" },
   { phrase: "hit the nail on the head", hint: "的を射た発言", situation: "会議で誰かが問題の核心をズバリ指摘した時" },
   { phrase: "spill the beans", hint: "秘密をバラす", situation: "サプライズパーティーの計画をうっかり漏らした時" },
   { phrase: "call it a day", hint: "今日はここまでにする", situation: "長時間の作業を切り上げる時" },
@@ -584,8 +593,8 @@ medium: [
   { phrase: "a piece of cake", hint: "とても簡単", situation: "試験が予想以上に簡単だった時" },
   { phrase: "hit the books", hint: "猛勉強する", situation: "来週の期末試験に向けて勉強を始める時" },
   { phrase: "on the same page", hint: "同じ認識・意見", situation: "チームの方針について全員の認識を合わせる時" },
-  { phrase: "sleep on it", hint: "一晩考える", situation: "大きな費い物の決断を翌日に持ち越す時" },
-  { phrase: "bite the bullet", hint: "覚悟を決めてやる", situation: "怖いけど歯医者の予約を入れる時" },
+  { phrase: "sleep on it", hint: "一晩考える", situation: "大きな買い物の決断を翌日に持ち越す時" },
+  { phrase: "bite the bullet", hint: "覚悞を決めてやる", situation: "怙いけ㝭死医者の予約を入れる時" },
   { phrase: "let the cat out of the bag", hint: "秘密をうっかり漏らす", situation: "サプライズの内容をつい口にしてしまった時" },
   { phrase: "get cold feet", hint: "怖気づく・尻込みする", situation: "大事なプレゼン直前に急に不安になった時" },
   { phrase: "cut corners", hint: "手を抜く・近道する", situation: "締め切りに間に合わせるため品質を妥協する時" },
@@ -594,20 +603,37 @@ medium: [
 ],
 hard: [
   { phrase: "burning the midnight oil", hint: "夜遅くまで働く", situation: "締め切り前夜に徹夜で仕事する時" },
-  { phrase: "the elephant in the room", hint: "皆気づいてるけど触れない問題", situation: "会議で誰もがわかっている問題をあえて避けている時" },
+  { phrase: "the elephant in the room", hint: "皆気づいてるけど訡れない問題", situation: "会議で誰もがわかっている問題をあえて避けている時" },
   { phrase: "go down the rabbit hole", hint: "深入りする・没頭する", situation: "Wikipediaで調べ物を始めたら止まらなくなった時" },
   { phrase: "barking up the wrong tree", hint: "見当違いのことをしている", situation: "犯人だと思って追及したら全くの別人だった時" },
-  { phrase: "throw in the towel", hint: "諦める・降参する", situation: "何度挑戦しても無理だと判断した時" },
+  { phrase: "throw in the towel", hint: "諮める・降参する", situation: "何度挑戦しても無理だと判断した時" },
   { phrase: "read between the lines", hint: "行間を読む・真意を汲み取る", situation: "上司の遠回しなメールの本当の意味を理解する時" },
-  { phrase: "play it by ear", hint: "臨機応変にやる", situation: "旅行の予定を決めずに現地で考える時" },
+  { phrase: "play it by ear", hint: "自ꩯ応変にやる", situation: "旅行の予定を決めずに現地な考える時" },
   { phrase: "jump on the bandwagon", hint: "流行に乗る・便乗する", situation: "みんなが始めたSNSを自分も始める時" },
   { phrase: "a blessing in disguise", hint: "不幸に見えて実は幸運", situation: "電車に乗り遅れたら事故が起きていた時" },
   { phrase: "steal someone's thunder", hint: "人の手柄を横取りする", situation: "自分のアイデアを先に上司が発表してしまった時" },
-  { phrase: "beat around the bush", hint: "遠回しに言う", situation: "言いにくいことを直接言えずにぼかす時" },
+  { phrase: "beat around the bush", hint: "遠回して言う", situation: "言いにくいことを直接言えずにぼかす時" },
   { phrase: "pull someone's leg", hint: "からかう・冗談を言う", situation: "嘘っぽい話で友達をからかう時" },
   { phrase: "cost an arm and a leg", hint: "非常に高い", situation: "最新のスマホが信じられないほど高額だった時" },
-  { phrase: "when pigs fly", hint: "絶対にありえない", situation: "実現不可能な約期に皮肉を込めて返す時" },
-  { phrase: "the last straw", hint: "我慢の限界", situation: "度重なる問題の末ついに怒りが爆発した時" },
+  { phrase: "when pigs fly", hint: "絶対にありえない", situation: "実現不可能な約束に皮肉を込めて返す時" },
+  { phrase: "the last straw", hint: "我慢の限界", situation: "度重なる問題の末ついに惔りが爆発した時" },
+],
+travel: [
+  { phrase: "I'd like to check in", hint: "チェックインしたい", situation: "ホテルのフロントに到着して手続きをする時" },
+  { phrase: "Where is the boarding gate?", hint: "搭乗口はどこ？", situation: "空港で飛行機に乗る場所がわからない時" },
+  { phrase: "Could I have the menu, please?", hint: "メニューをください", situation: "レストランに着席してメニューを見たい時" },
+  { phrase: "How much is this?", hint: "いくらですか？", situation: "お土産屋さんで値段が書いてない商品を見つけた時" },
+  { phrase: "Can I try this on?", hint: "試着できますか？", situation: "洋服屋で気になる服を着てみたい時" },
+  { phrase: "I have a reservation under...", hint: "〜の名前で予約してます", situation: "予約したレストランに到着して名前を伝える時" },
+  { phrase: "Could you take a photo of us?", hint: "写真を撮ってもらえますか？", situation: "観光地で通りがかりの人に記念撮影を頼む時" },
+  { phrase: "Is there Wi-Fi here?", hint: "Wi-Fiはありますか？", situation: "カフェに入ってインターネットを使いたい時" },
+  { phrase: "I'm allergic to...", hint: "〜にアレルギーがあります", situation: "レストランで食物アレルギーを伝える時" },
+  { phrase: "What time does it close?", hint: "何時に閉まりますか？", situation: "観光スポットの営業時間を確認したい時" },
+  { phrase: "Can I pay by credit card?", hint: "クレジットカードは使えますか？", situation: "お店で支払い方法を確認する時" },
+  { phrase: "I'd like a window seat", hint: "窓側の席がいいです", situation: "飛行機のチェックインで座席の希望を伝える時" },
+  { phrase: "Could you call a taxi for me?", hint: "タクシーを呼んでもらえますか？", situation: "ホテルから空港へ向かうためタクシーが必要な時" },
+  { phrase: "Excuse me, how do I get to...?", hint: "〜への行き方を教えて", situation: "街中で目的地への道順を聞きたい時" },
+  { phrase: "I'd like to exchange currency", hint: "両替したい", situation: "空港や銀行で現地通貨に換えたい時" },
 ]
 };
 
@@ -847,7 +873,9 @@ function showQuestion() {
 
   // REVERSE: Show Japanese situation as question
   document.getElementById('situation-display').textContent = q.situation;
-  document.getElementById('situation-hint').textContent = q.hint ? `💡 ヒント: ${q.hint}` : '';
+  const hintEl = document.getElementById('situation-hint');
+  hintEl.textContent = q.hint ? `💡 ヒント: ${q.hint}` : '';
+  hintEl.classList.remove('visible');
 
   // Build choices: correct phrase + 3 wrong phrases from same difficulty
   const allPhrases = QUESTIONS[currentDifficulty].map(item => item.phrase);
@@ -894,6 +922,11 @@ function showQuestion() {
     timeLeft = Math.max(0, TIME_LIMIT - elapsed);
     const pct = (timeLeft / TIME_LIMIT) * 100;
     timerBar.style.width = pct + '%';
+
+    // Show hint when timer reaches half
+    if (timeLeft <= TIME_LIMIT / 2) {
+      document.getElementById('situation-hint').classList.add('visible');
+    }
 
     if (timeLeft <= 5) {
       timerBar.classList.add('danger');
@@ -1030,7 +1063,7 @@ function showResult() {
 function saveScore() {
   const key = 'eprq-scores';
   const scores = JSON.parse(localStorage.getItem(key) || '[]');
-  const diffLabels = { easy: '初級', medium: '中級', hard: '上級' };
+  const diffLabels = { easy: '初級', medium: '中級', hard: '上級', travel: '旅行' };
   scores.push({
     score,
     correct: correctCount,
